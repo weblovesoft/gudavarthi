@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Family Videos - Family Moments</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: #0a0a0a;
+      color: #fff;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    .header {
+      background: rgba(10, 10, 10, 0.9);
+      padding: 20px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid #333;
+    }
+
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .logo {
+      font-size: 1.5em;
+      color: #ffcc70;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    .back-btn {
+      background: linear-gradient(45deg, #ff6b6b, #f9d423);
+      color: #fff;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 25px;
+      cursor: pointer;
+      text-decoration: none;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+
+    .back-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 15px #ff6b6b;
+    }
+
+    /* Gallery */
+    .gallery-container {
+      max-width: 1200px;
+      margin: 40px auto;
+      padding: 20px;
+    }
+
+    .gallery-title {
+      text-align: center;
+      font-size: 2.5em;
+      color: #ffcc70;
+      margin-bottom: 30px;
+      text-shadow: 0 0 10px rgba(255, 204, 112, 0.3);
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+      padding: 20px 0;
+    }
+
+    .album {
+      position: relative;
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+      transition: 0.3s;
+      aspect-ratio: 16/9;
+      cursor: pointer;
+    }
+
+    .album:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 25px rgba(255, 204, 112, 0.2);
+    }
+
+    .album-thumbnail {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+
+    .album-thumbnail img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: 0.3s;
+    }
+
+    .album:hover .album-thumbnail img {
+      transform: scale(1.05);
+    }
+
+    .play-icon {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 60px;
+      height: 60px;
+      background: rgba(255, 204, 112, 0.9);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: 0.3s;
+      opacity: 0.9;
+    }
+
+    .album:hover .play-icon {
+      background: rgba(255, 204, 112, 1);
+      transform: translate(-50%, -50%) scale(1.1);
+    }
+
+    .play-icon::after {
+      content: '';
+      width: 0;
+      height: 0;
+      border-left: 15px solid #0a0a0a;
+      border-top: 10px solid transparent;
+      border-bottom: 10px solid transparent;
+      margin-left: 5px;
+    }
+
+    .album-overlay {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(transparent, rgba(0, 0, 0, 0.9));
+      padding: 20px;
+    }
+
+    .album-title {
+      color: #ffcc70;
+      font-size: 1.1em;
+      font-weight: bold;
+      margin-bottom: 5px;
+    }
+
+    .video-count {
+      color: #ccc;
+      font-size: 0.9em;
+    }
+
+    /* Video Player Modal */
+    .video-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.95);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .video-container {
+      position: relative;
+      width: 90%;
+      max-width: 1000px;
+      height: auto;
+    }
+
+    .video-player {
+      width: 100%;
+      height: 0;
+      padding-bottom: 56.25%; /* 16:9 aspect ratio */
+      position: relative;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .video-player iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    .close-video {
+      position: absolute;
+      top: -40px;
+      right: 0;
+      font-size: 2.5em;
+      color: white;
+      cursor: pointer;
+      background: none;
+      border: none;
+      z-index: 1001;
+    }
+
+    .video-info {
+      margin-top: 20px;
+      text-align: center;
+      color: white;
+    }
+
+    .video-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(255, 255, 255, 0.2);
+      color: white;
+      border: none;
+      font-size: 2em;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: 0.3s;
+      z-index: 1001;
+    }
+
+    .video-nav:hover {
+      background: rgba(255, 255, 255, 0.4);
+    }
+
+    .video-prev {
+      left: 20px;
+    }
+
+    .video-next {
+      right: 20px;
+    }
+
+    .video-counter {
+      position: absolute;
+      bottom: -40px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      color: #ccc;
+      font-size: 0.9em;
+    }
+
+    /* Loading placeholder for videos */
+    .album::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(45deg, #333, #555);
+      z-index: -1;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 30px;
+      color: #ccc;
+      background: rgba(10, 10, 10, 0.9);
+      margin-top: 50px;
+    }
+
+    @media (max-width: 768px) {
+      .gallery-title {
+        font-size: 2em;
+      }
+
+      .gallery {
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 15px;
+      }
+
+      .nav {
+        flex-direction: column;
+        gap: 15px;
+      }
+      
+      .video-nav {
+        width: 40px;
+        height: 40px;
+        font-size: 1.5em;
+      }
+      
+      .play-icon {
+        width: 50px;
+        height: 50px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="nav">
+      <a href="index.html" class="logo">Family Moments</a>
+      <a href="index.html" class="back-btn">← Back to Home</a>
+    </div>
+  </header>
+
+  <div class="gallery-container">
+    <h1 class="gallery-title">Our Family Videos</h1>
+    
+    <div class="gallery">
+      <!-- Album 1 -->
+      <div class="album" data-album="album1">
+        <div class="album-thumbnail">
+          <img src="https://placehold.co/600x400/1a1a1a/ffcc70?text=Anil+and+Suchitra+Marriage" alt="Anil and Suchitra Marriage Videos">
+          <div class="play-icon"></div>
+        </div>
+        <div class="album-overlay">
+          <div class="album-title">Anil and Suchitra Marriage</div>
+          <div class="video-count">1 Video</div>
+        </div>
+      </div>
+
+      <!-- Album 2 -->
+      <div class="album" data-album="album2">
+        <div class="album-thumbnail">
+          <img src="https://placehold.co/600x400/1a1a1a/ffcc70?text=Golconda+Videos" alt="Golconda Videos">
+          <div class="play-icon"></div>
+        </div>
+        <div class="album-overlay">
+          <div class="album-title">Golconda Videos</div>
+          <div class="video-count">5 Videos</div>
+        </div>
+      </div>
+
+      <!-- Album 3 -->
+      <div class="album" data-album="album3">
+        <div class="album-thumbnail">
+          <img src="https://placehold.co/600x400/1a1a1a/ffcc70?text=Childhood+Videos" alt="Childhood Videos">
+          <div class="play-icon"></div>
+        </div>
+        <div class="album-overlay">
+          <div class="album-title">Childhood Videos</div>
+          <div class="video-count">12 Videos</div>
+        </div>
+      </div>
+
+      <!-- Album 4 -->
+      <div class="album" data-album="album4">
+        <div class="album-thumbnail">
+          <img src="https://placehold.co/600x400/1a1a1a/ffcc70?text=Sunil+Marriage+Dance" alt="Sunil Marriage Dance Videos">
+          <div class="play-icon"></div>
+        </div>
+        <div class="album-overlay">
+          <div class="album-title">Sunil Marriage Dance Videos</div>
+          <div class="video-count">6 Videos</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Video Player Modal -->
+  <div class="video-modal">
+    <button class="close-video">&times;</button>
+    <div class="video-container">
+      <div class="video-player">
+        <!-- Video will be loaded here -->
+      </div>
+      <button class="video-nav video-prev">&#10094;</button>
+      <button class="video-nav video-next">&#10095;</button>
+      <div class="video-counter">
+        <span class="current-video">1</span> / <span class="total-videos">0</span>
+      </div>
+    </div>
+    <div class="video-info">
+      <h3 class="video-title"></h3>
+    </div>
+  </div>
+
+  <footer>
+    © 2025 Family Moments | Designed with ❤️
+  </footer>
+
+  <script>
+    // Video album data with YouTube/Video links for each album
+    const videoAlbums = {
+      album1: {
+        title: "Anil and Suchitra Marriage",
+        videos: [
+          {
+            title: "Anil and Suchitra Marriage Video",
+            url: "https://drive.google.com/file/d/14irk-9hd6MXg5DwG1rlDZb1A_uWd-a_R/preview"
+          }
+        ]
+      },
+      album2: {
+        title: "Golconda Videos",
+        videos: [
+          {
+            title: "Golconda Fort Tour",
+            url: "https://www.youtube.com/embed/dQw4w9WgXcQ" // Replace with actual video URL
+          },
+          {
+            title: "Family at Golconda",
+            url: "https://www.youtube.com/embed/dQw4w9WgXcQ" // Replace with actual video URL
+          },
+          {
+            title: "Sound and Light Show",
+            url: "https://www.youtube.com/embed/dQw4w9WgXcQ" // Replace with actual video URL
+          },
+          {
+            title: "Exploring the Fort",
+            url: "https://www.youtube.com/embed/dQw4w9WgXcQ" // Replace with actual video URL
+          },
+          {
+            title: "Sunset at Golconda",
+            url: "https://www.youtube.com/embed/dQw4w9WgXcQ" // Replace with actual video URL
+          }
+        ]
+      },
+      album3: {
+        title: "Childhood Videos",
+        videos: [
+          {
+            title: "First Birthday Celebration",
+            url: "https://www.youtube.com/embed/dQw4w9WgXcQ" // Replace with actual video URL
+          },
+          {
+            title: "School Annual Day",
+            url: "https://www.youtube.com/embed/dQw4w9WgXcQ" // Replace with actual video URL
+          },
+          {
+            title: "Family Vacation Memories",
+            url: "https://www.youtube.com/embed/dQw4w9WgXcQ" // Replace with actual video URL
+          },
+          {
+            title: "Festival Celebrations",
+            url: "https://www.youtube.com/embed/dQw4w9WgXcQ" // Replace with actual video URL
+          },
+          {
+            title: "Learning to Ride Bicycle",
+            url: "https://www.youtube.com/embed/dQw4w9WgXcQ" // Replace with actual video URL
+          },
+          {
+            title: "Birthday Party Fun",
+            url: "https://www.youtube.com/embed/dQw4w9WgXcQ" // Replace with actual video URL
+          },
+          {
+            title: "Grandparents Visit",
+            url: "https://www.youtube.com/embed/dQw4w9WgXcQ" // Replace with actual video URL
+          },
+          {
+            title: "First Day of School",
+            url: "https://www.youtube.com/embed/dQw4w9WgXcQ" // Replace with actual video URL
+          },
+          {
+            title: "Playing in the Park",
+            url: "https://www.youtube.com/embed/dQw4w9WgXcQ" // Replace with actual video URL
+          },
+          {
+            title: "Family Gatherings",
+            url: "https://www.youtube.com/embed/dQw4w9WgXcQ" // Replace with actual video URL
+          },
+          {
+            title: "Holiday Celebrations",
+            url: "https://www.youtube.com/embed/dQw4w9WgXcQ" // Replace with actual video URL
+          },
+          {
+            title: "Growing Up Moments",
+            url: "https://www.youtube.com/embed/dQw4w9WgXcQ" // Replace with actual video URL
+          }
+        ]
+      },
+      album4: {
+        title: "Sunil Marriage Dance Videos",
+        videos: [
+          {
+            title: "Sangeet Performance",
+            url: "https://www.youtube.com/embed/dQw4w9WgXcQ" // Replace with actual video URL
+          },
+          {
+            title: "Baraat Dance",
+            url: "https://www.youtube.com/embed/dQw4w9WgXcQ" // Replace with actual video URL
+          },
+          {
+            title: "Family Dance Group",
+            url: "https://www.youtube.com/embed/dQw4w9WgXcQ" // Replace with actual video URL
+          },
+          {
+            title: "Friends Dance Performance",
+            url: "https://www.youtube.com/embed/dQw4w9WgXcQ" // Replace with actual video URL
+          },
+          {
+            title: "Couple's First Dance",
+            url: "https://www.youtube.com/embed/dQw4w9WgXcQ" // Replace with actual video URL
+          },
+          {
+            title: "Grand Finale Dance",
+            url: "https://www.youtube.com/embed/dQw4w9WgXcQ" // Replace with actual video URL
+          }
+        ]
+      }
+    };
+
+    // DOM elements
+    const albumElements = document.querySelectorAll('.album');
+    const videoModal = document.querySelector('.video-modal');
+    const videoPlayer = document.querySelector('.video-player');
+    const videoTitle = document.querySelector('.video-title');
+    const currentVideoElement = document.querySelector('.current-video');
+    const totalVideosElement = document.querySelector('.total-videos');
+    const prevButton = document.querySelector('.video-prev');
+    const nextButton = document.querySelector('.video-next');
+    const closeButton = document.querySelector('.close-video');
+
+    // Current video state
+    let currentAlbum = null;
+    let currentVideoIndex = 0;
+
+    // Open video player when album is clicked
+    albumElements.forEach(album => {
+      album.addEventListener('click', () => {
+        const albumId = album.getAttribute('data-album');
+        openVideoPlayer(albumId);
+      });
+    });
+
+    // Open video player function
+    function openVideoPlayer(albumId) {
+      currentAlbum = videoAlbums[albumId];
+      currentVideoIndex = 0;
+      
+      if (currentAlbum && currentAlbum.videos.length > 0) {
+        updateVideoPlayer();
+        videoModal.style.display = 'flex';
+        document.body.style.overflow = 'hidden'; // Prevent scrolling
+      }
+    }
+
+    // Update video player with current video
+    function updateVideoPlayer() {
+      if (currentAlbum && currentAlbum.videos[currentVideoIndex]) {
+        const video = currentAlbum.videos[currentVideoIndex];
+        
+        // Create iframe for video
+        videoPlayer.innerHTML = `
+          <iframe 
+            src="${video.url}" 
+            title="${video.title}"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+            allowfullscreen>
+          </iframe>
+        `;
+        
+        videoTitle.textContent = video.title;
+        currentVideoElement.textContent = currentVideoIndex + 1;
+        totalVideosElement.textContent = currentAlbum.videos.length;
+      }
+    }
+
+    // Navigate to previous video
+    prevButton.addEventListener('click', () => {
+      if (currentAlbum) {
+        currentVideoIndex = (currentVideoIndex - 1 + currentAlbum.videos.length) % currentAlbum.videos.length;
+        updateVideoPlayer();
+      }
+    });
+
+    // Navigate to next video
+    nextButton.addEventListener('click', () => {
+      if (currentAlbum) {
+        currentVideoIndex = (currentVideoIndex + 1) % currentAlbum.videos.length;
+        updateVideoPlayer();
+      }
+    });
+
+    // Close video player
+    closeButton.addEventListener('click', () => {
+      videoModal.style.display = 'none';
+      document.body.style.overflow = 'auto'; // Re-enable scrolling
+      // Stop video when closing
+      videoPlayer.innerHTML = '';
+    });
+
+    // Close video player when clicking outside the video
+    videoModal.addEventListener('click', (e) => {
+      if (e.target === videoModal) {
+        videoModal.style.display = 'none';
+        document.body.style.overflow = 'auto';
+        videoPlayer.innerHTML = '';
+      }
+    });
+
+    // Keyboard navigation
+    document.addEventListener('keydown', (e) => {
+      if (videoModal.style.display === 'flex') {
+        if (e.key === 'ArrowLeft') {
+          prevButton.click();
+        } else if (e.key === 'ArrowRight') {
+          nextButton.click();
+        } else if (e.key === 'Escape') {
+          closeButton.click();
+        }
+      }
+    });
+  </script>
+</body>
+</html>

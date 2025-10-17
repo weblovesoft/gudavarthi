@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Family Images - Family Moments</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: #0a0a0a;
+      color: #fff;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    .header {
+      background: rgba(10, 10, 10, 0.9);
+      padding: 20px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid #333;
+    }
+
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .logo {
+      font-size: 1.5em;
+      color: #ffcc70;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    .back-btn {
+      background: linear-gradient(45deg, #ff6b6b, #f9d423);
+      color: #fff;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 25px;
+      cursor: pointer;
+      text-decoration: none;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+
+    .back-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 15px #ff6b6b;
+    }
+
+    /* Gallery */
+    .gallery-container {
+      max-width: 1200px;
+      margin: 40px auto;
+      padding: 20px;
+    }
+
+    .gallery-title {
+      text-align: center;
+      font-size: 2.5em;
+      color: #ffcc70;
+      margin-bottom: 30px;
+      text-shadow: 0 0 10px rgba(255, 204, 112, 0.3);
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+      padding: 20px 0;
+    }
+
+    .album {
+      position: relative;
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+      transition: 0.3s;
+      aspect-ratio: 4/3;
+      cursor: pointer;
+    }
+
+    .album:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 25px rgba(255, 204, 112, 0.2);
+    }
+
+    .album img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: 0.3s;
+    }
+
+    .album:hover img {
+      transform: scale(1.05);
+    }
+
+    .album-overlay {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(transparent, rgba(0, 0, 0, 0.8));
+      padding: 20px;
+    }
+
+    .album-title {
+      color: #ffcc70;
+      font-size: 1.1em;
+      font-weight: bold;
+    }
+
+    /* Slideshow Modal */
+    .slideshow-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.95);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .slideshow-container {
+      position: relative;
+      width: 90%;
+      max-width: 1000px;
+      height: 80vh;
+    }
+
+    .slideshow-image {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 10px;
+    }
+
+    .slideshow-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(255, 255, 255, 0.2);
+      color: white;
+      border: none;
+      font-size: 2em;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: 0.3s;
+    }
+
+    .slideshow-nav:hover {
+      background: rgba(255, 255, 255, 0.4);
+    }
+
+    .prev {
+      left: 20px;
+    }
+
+    .next {
+      right: 20px;
+    }
+
+    .close-slideshow {
+      position: absolute;
+      top: 20px;
+      right: 30px;
+      font-size: 2.5em;
+      color: white;
+      cursor: pointer;
+      background: none;
+      border: none;
+      z-index: 1001;
+    }
+
+    .slideshow-info {
+      position: absolute;
+      bottom: 20px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      color: white;
+      background: rgba(0, 0, 0, 0.5);
+      padding: 10px;
+    }
+
+    .image-loading {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      color: #ffcc70;
+      font-size: 1.2em;
+    }
+
+    /* Loading placeholder for images */
+    .album::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(45deg, #333, #555);
+      z-index: -1;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 30px;
+      color: #ccc;
+      background: rgba(10, 10, 10, 0.9);
+      margin-top: 50px;
+    }
+
+    @media (max-width: 768px) {
+      .gallery-title {
+        font-size: 2em;
+      }
+
+      .gallery {
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 15px;
+      }
+
+      .nav {
+        flex-direction: column;
+        gap: 15px;
+      }
+      
+      .slideshow-nav {
+        width: 40px;
+        height: 40px;
+        font-size: 1.5em;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="nav">
+      <a href="index.html" class="logo">Family Moments</a>
+      <a href="index.html" class="back-btn">← Back to Home</a>
+    </div>
+  </header>
+
+  <div class="gallery-container">
+    <h1 class="gallery-title">Our Family Albums</h1>
+    
+    <div class="gallery">
+      <!-- Album 1 -->
+      <div class="album" data-album="album1">
+        <img src="https://placehold.co/600x400/1a1a1a/ffcc70?text=Anil+and+Sunil+Panchakattu" alt="Anil and Sunil Panchakattu Photos">
+        <div class="album-overlay">
+          <div class="album-title">Anil and Sunil Panchakattu Photos</div>
+        </div>
+      </div>
+
+      <!-- Album 2 -->
+      <div class="album" data-album="album2">
+        <img src="https://placehold.co/600x400/1a1a1a/ffcc70?text=Anil+Marriage" alt="Anil Marriage Photos">
+        <div class="album-overlay">
+          <div class="album-title">Anil and Suchitra Marriage Photos</div>
+        </div>
+      </div>
+
+      <!-- Album 3 -->
+      <div class="album" data-album="album3">
+        <img src="https://placehold.co/600x400/1a1a1a/ffcc70?text=Hananiah+Birthday" alt="Hananiah Birthday Photos">
+        <div class="album-overlay">
+          <div class="album-title">Hananiah Birth Day Photos</div>
+        </div>
+      </div>
+
+      <!-- Album 4 -->
+      <div class="album" data-album="album4">
+        <img src="https://placehold.co/600x400/1a1a1a/ffcc70?text=Jayaraj+Marriage" alt="Jayaraj Marriage Photos">
+        <div class="album-overlay">
+          <div class="album-title">Jayaraj and Sunanda Marriage Photos</div>
+        </div>
+      </div>
+
+      <!-- Album 5 -->
+      <div class="album" data-album="album5">
+        <img src="https://placehold.co/600x400/1a1a1a/ffcc70?text=Golconda" alt="Golconda Photos">
+        <div class="album-overlay">
+          <div class="album-title">Golconda Photos</div>
+        </div>
+      </div>
+
+      <!-- Album 6 -->
+      <div class="album" data-album="album6">
+        <img src="https://placehold.co/600x400/1a1a1a/ffcc70?text=Jayaraj+and+Mahesh" alt="Jayaraj and Mahesh Photos">
+        <div class="album-overlay">
+          <div class="album-title">Jayaraj and Mahesh Panchakattu Photos</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slideshow Modal -->
+  <div class="slideshow-modal">
+    <button class="close-slideshow">&times;</button>
+    <div class="slideshow-container">
+      <div class="image-loading">Loading image...</div>
+      <img class="slideshow-image" src="" alt="" style="display: none;">
+      <button class="slideshow-nav prev">&#10094;</button>
+      <button class="slideshow-nav next">&#10095;</button>
+      <div class="slideshow-info">
+        <h3 class="slideshow-title"></h3>
+        <p class="slideshow-counter"></p>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    © 2025 Family Moments | Designed with ❤️
+  </footer>
+
+  <script>
+    // Album data with multiple images for each album
+    const albums = {
+      album1: {
+        title: "Anil and Sunil Panchakattu Photos",
+        images: [
+          "https://drive.google.com/thumbnail?id=14PkHff_ubOuj9uqhOV5Llav22Q3gto5g&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1hLLFVgiCt6_QoROSecPCVCHT6w9bB11w&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1sO2w5PLQg3d8Fegz1EW_f_f51omwJX__&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1JSEdhLMiu2QTTHOI8MgHaW5qCds8LrRD&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1gjIHJ_h9_pdNfuSdmDmh3qlHr7265HWN&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1igreUu-LOyH74Mj4cDbEU4XVx89uIgXb&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1uxo_4HWWYDCOBSe-NI86aZ-8g7miDq5Y&sz=w1000",
+          "https://drive.google.com/thumbnail?id=18-E6A8YGfvcDUrpHLoY9PShubFBtamAC&sz=w1000",
+          "https://drive.google.com/thumbnail?id=11s6wSXf9ANjYYkLbjgE3COxVRmYvirlx&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1x8nsHXGPHDDd2FCZdcclDggi8IIWLkvL&sz=w1000",
+          "https://drive.google.com/thumbnail?id=17oakPW27XXbbrOGUwrHSSmHTR1Y5-MFb&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1enMNxl-zabKrYHqr3yTTsb7B6IRlLH3X&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1xQ3KK8TwyY6XcO5hYNSTEjlBW84IgrYD&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1vI0g47a042uqK-4KpiAxAvczKkzLcsN5&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1-YXEP3pSbZauIZzwJd43ZvWPwdFTgndg&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1GNIqxGFRV60LgLruWKrRYb1KhZC5D5Ia&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1KuyQBNFFGd2yVm1D0tRREEi-uwXPLJ0M&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1r5dib5GkLtRhz1-aV1n_wajIUIfMlMFy&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1A59p72MsIsZoY4TGOvs2XuEXDJcgXg98&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1FF4oIiMtK3ZdARyKMe-RqAFRyjTqm6n-&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1tvqLCU98fjtAIORVJrMUfB3-nTs45IOl&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1zNO3fFmzuhybKYAO1tP--H9lyPO1f1wS&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1xi3KSNt_XlpLAfDJ7v07As17GQy-d2ic&sz=w1000",
+          "https://drive.google.com/thumbnail?id=19BZaqmTmnZXpu4MiT0tj_QapAWIy-frV&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1d-e9TGl1POnYuFRIJhtsTI0P1-mZ4hVa&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1g7NxT3fU7Y7DNUvBgs8KhQOpuL3KwT4c&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1TtPdEGivRRDd7DKdgotzFNHEBdlB8mzI&sz=w1000",
+          "https://drive.google.com/thumbnail?id=16RByQZ0hWsQZxesM28Ixlr1lULXjt3CK&sz=w1000",
+          "https://drive.google.com/thumbnail?id=17u2AAyZsaaTF5c68WIvQgqj-Gh2vdxrS&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1HtMPaz7bCc40N-7Mq5FqLauXzBiFKczf&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1wnhY2Ma74UIcIHHYKTXqh5BAjj2z7q6c&sz=w1000",
+          "https://drive.google.com/thumbnail?id=13F0Y4tIZnurP-rfIqzzGOWYnBv2Ken5c&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1dBU6_EPmv7hay1_RnAT7BVk9ZQ1Vfq5P&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1_bh_azEW-UQhHBgYmag2xBPqSV8MT73u&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1hIEG-G5BUcvyVDs6EAHzhi_giKzpJfYc&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1dAi8G4zWLtqWXG_SPB3tQlkG6n45HNab&sz=w1000",
+          "https://drive.google.com/thumbnail?id=19d4bK16t7e-ac3GEMmQmLNNKwdNbAh4D&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1DzXkepb26SIvAb1G7u7gY13M3NSkODUR&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1c0fqtZlqk4x2UL4KPj99g0Q9RlW_GWmN&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1l9QVezbfp-UEB6yeDuln3B61Grg3eeUh&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1uCKKYXIjTjpLt03LGMC5NkhuyYT427IV&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1IN-2h-SglGgVlp8-zQJBM2MC1ceI8SXU&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1iHopCOuSyjUJxbV22Eyi1UNnBGbG-3BZ&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1mpLdx1GjsgaEcdep5lOgNP5aGSgaF0oV&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1kUdUCc9KFswsFOn8jMT6TgTwYtOIwJ1T&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1C3SlPhf0AhEdovgupFKthTLdmRlbubqN&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1iYoXvZ-r_x-YyUf_OBqT6n0sAjsKD1sO&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1NlOi5hZ8Mk3TiSozW7T_AGSP9uv30urp&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1_zuHUNB7-7kmoU_X0bDyqCIMtOIuv5o6&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1WSyUrXUUyP-bkC5k-QiCaardf3LBAIbN&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1_-4-kxdzhVg1SG5aBjY6KutuTIvFalqG&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1Jx91hLVz-Zx429KKWXo80RiCHmDDjsAM&sz=w1000",
+          "https://drive.google.com/thumbnail?id=15G52gh75CyFbEP5G6Kkd6cP_uFgMiHV1&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1o6QKOU_g8JMlx7LJM0OPRPbBpE35vl2B&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1SXG9uBZsOGPZF4vx9eJapfwvxxDukWR0&sz=w1000",
+          "https://drive.google.com/thumbnail?id=19i1QXDef3h_Iw3xadpUbwHFWOc_OMGEr&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1V-9xLLYxjkGZViXh8TwGzJnPYHrEXQaZ&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1XSkkvHR0bx4DM3Qdq8_i_cL1YB7-JOL9&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1EHEd_QLhU6hIQuLWQnZVrghbYY2k64Mw&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1mevvc9l_21zMkKuij6N5feB3T-K0Ormq&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1EhXUo6VpwBSqvzXIEojfCgcRmQ3PrhNg&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1o6OCwtpBoHjRgNtH0QwJXNWhgYI0pN9w&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1Sw52DEkezzvOql8qq63VQB3biAldKr_9&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1Dpm0u3tzR9Wej20Av1jL_Kn64zZJwy95&sz=w1000",
+          "https://drive.google.com/thumbnail?id=17Vj04PXXSA-WmxGWOU4rkPjzWRug-tZh&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1QQyNH4RfwyW-zI6gntpaS9UJaBOqS2I0&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1uZVWs74akFA7BTmyxPVXOvGR0SxgfkLm&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1XMMvI2-shg8vnDpOmG2YIeBV1n0WOsNr&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1oWTzFWL6zqE7ZxNz0OD7H-vSKs2KYX3g&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1WA8TigAGl-V1BoybNAa_7Nr7qU0kqrgD&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1BNVvHmvD6tiRCZff0G-pSLxBjnlfSxHS&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1CEU7kBcLAxIUTCmkcAU3olfPqNJBS-mz&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1X0M9YYyeFz4aUYTcJlZKMbwSsohJcbEd&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1rT282ey09pygYV7vamEwhSaykbkIvfE_&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1redKJZsSf0VzWL-ZP233S5pjAzLMLy0h&sz=w1000",
+          "https://drive.google.com/thumbnail?id=140Eg6GYJOkQrC6Ke80UWNeVtY0iFZNUB&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1o-82RIFnvi5yu6mmBBMx2RPyb5SIGx9C&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1IH2dAvFa2sFcBBy2zQI7tASKvZ4eFA5Q&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1Pqj58LYGq2yaxPZ4to_zCKOZcm1HAh7Y&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1fHShiE1ag-K9f-20_3I1kaSENDaf29lR&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1bdR2NDjSXL_6Vm0G4MQSnJNc3mdj_0YO&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1E-y8KOpzozdFvdOV1blqLNIP3ArklNr9&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1T__XeZIe-8F5hZ6mXI1uXFLUkpcg3Wbh&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1HTuzc6BXorHoExuLvizdNhEYrTdqCPwh&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1gP5nww_6iaCHD1kw0ie4ImDEWKUpjyZ1&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1WlsPcO4O5ofVUlwmHmoFNkHT9ANEAU1r&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1Xe6p0y5FpoJbpj95kQOp5-jziQszXGxC&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1QmYK5R58LgcO24E6sF7HHDiOIJxrgXLm&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1-Wjd_ClUrOXSkEDXuTtLi8FszSBOje-1&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1sDC2tpqFYZ8Ybd8nh-2zDchakxc_fALk&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1eUQfGPmoVbUoXbFOMaiOD936zoCBJxly&sz=w1000",
+          "https://drive.google.com/thumbnail?id=12Zfj2bSGDByxEh9sFY4bVdnDEnzt1_K7&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1b6v75zlkc8Sw8NIlmc_nX8dLvoRN7b1p&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1T415zKlOPm1zZr8HCqQvQNmlzWRNsRo9&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1rSrgu4aOSDN6kXwpsGfrTGhTSx7hHIDw&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1kN_c5YgoTcvYu8Txja8O3Ws9geD2VIVG&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1HfHDFUS53JzQkfJtKVNPExotAgtgczpc&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1gc-qrBYB51Wp9DWoWx_xdEIqqjrGUPmK&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1gwo2PPD0GaeH2eWqUnCVqJgGr-XRSfp5&sz=w1000",
+          "https://drive.google.com/thumbnail?id=18H4GA85orTHMN1mo48L08R5DciJn7rKC&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1yV8k6f3Z8WkpVrbDvuZ91VVpFM7NnL8Y&sz=w1000",
+          "https://drive.google.com/thumbnail?id=10HwCyOylA5BH29GzSpSJMGMPuH8loIoE&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1zX6kbq7XVG_n-1IEnsZdKUfhfuk-TagN&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1Nx9X_hnrvPkrrNgeSJiG_E_6fBv90eT2&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1v8hIBuZdQ_Q7oLTTyNllin6jXtQGQqkA&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1-e6BbC1A8KB9Pvwn5pbakyagAejJC_7B&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1x_bZXy5o1oEaDmKXRloiSbK39DuXsZe7&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1RXJTne6X_3-pv4r2elanJQA5MQRdU5YG&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1rsH3HTA8LMEz5SE2ctqIrFVThHGSzotc&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1y49Stqpgi-RM-s4wUV_rYyuGWl4VjLKA&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1lBOR3C9yycuq9zDVQYylkA7Sj66aLrQN&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1h76SY9u-p95EX5RQZMkJnVy9c4bqCHLI&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1FkYBzb99EBIRYR3_3eWsKvyiys9-9_T6&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1YYfGCe8XCvfUreycqNcTL5MkEQI_uhCX&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1ctcyYgpNkyCD_QTVQvdR22uraAJT2jTl&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1LAGmAcxdpBRJPzd1JmNL5yuXeoMXMXyh&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1OYp98_qrHReBQ4-KQauwDzLoXv4p_l_X&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1kDYCC9A_82j9dJOZ4QQuQVoKxNdPOayB&sz=w1000"
+        ]
+      },
+      album2: {
+        title: "Anil and Suchitra Marriage Photos",
+        images: [
+          "https://drive.google.com/thumbnail?id=1EyPyPikYRiZW3jUnjcKeVn39W149jSwL&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1jk_HVIGYT06yRE9TAZ4C3aEoW8S7VcZZ&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1Oo_kG4BmkjOamr-cLDlG0X67cRMHvngr&sz=w1000",
+          "https://drive.google.com/thumbnail?id=15OHQB72QEJMm6207PMwF9Y1kDw8_8MOG&sz=w1000",
+          "https://drive.google.com/thumbnail?id=18ZdPH48ULwssr4ZdnlgPbfsRm6bMaNd7&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1LxpoedHdo4mAuGST8KEE-Thf_Zj91-rU&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1MKv96vteuznPFj6OPN3qgn-tXh4oc-mx&sz=w1000",
+          "https://drive.google.com/thumbnail?id=19TDWldfdDDtAqU8FhwFBrOFoLsso79UX&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1gGMPoKqsQiY5CijS81eie3pnRCnz5CDE&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1LrnMa8TCBJQuwdPJlVaRXOaWyElY_5kO&sz=w1000",
+          "https://drive.google.com/thumbnail?id=15yTgclYyDeuwrThQb36iWmy1rgXI_8d0&sz=w1000",
+          "https://drive.google.com/thumbnail?id=187E99girkaD-g0dZDfBGduEeIt8fyTlw&sz=w1000"
+        ]
+      },
+      album2: {
+        title: "Anil and Suchitra Marriage Photos",
+        images: [
+          "https://drive.google.com/thumbnail?id=1EyPyPikYRiZW3jUnjcKeVn39W149jSwL&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1jk_HVIGYT06yRE9TAZ4C3aEoW8S7VcZZ&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1Oo_kG4BmkjOamr-cLDlG0X67cRMHvngr&sz=w1000",
+          "https://drive.google.com/thumbnail?id=15OHQB72QEJMm6207PMwF9Y1kDw8_8MOG&sz=w1000",
+          "https://drive.google.com/thumbnail?id=18ZdPH48ULwssr4ZdnlgPbfsRm6bMaNd7&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1LxpoedHdo4mAuGST8KEE-Thf_Zj91-rU&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1MKv96vteuznPFj6OPN3qgn-tXh4oc-mx&sz=w1000",
+          "https://drive.google.com/thumbnail?id=19TDWldfdDDtAqU8FhwFBrOFoLsso79UX&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1gGMPoKqsQiY5CijS81eie3pnRCnz5CDE&sz=w1000",
+          "https://drive.google.com/thumbnail?id=1LrnMa8TCBJQuwdPJlVaRXOaWyElY_5kO&sz=w1000",
+          "https://drive.google.com/thumbnail?id=15yTgclYyDeuwrThQb36iWmy1rgXI_8d0&sz=w1000",
+          "https://drive.google.com/thumbnail?id=187E99girkaD-g0dZDfBGduEeIt8fyTlw&sz=w1000"
+        ]
+      },
+      album3: {
+        title: "Hananiah Birth Day Photos",
+        images: [
+          "https://placehold.co/800x600/1a1a1a/ffcc70?text=Hananiah+Birthday+1",
+          "https://placehold.co/800x600/1a1a1a/ffcc70?text=Hananiah+Birthday+2",
+          "https://placehold.co/800x600/1a1a1a/ffcc70?text=Hananiah+Birthday+3"
+        ]
+      },
+      album4: {
+        title: "Jayaraj and Sunanda Marriage Photos",
+        images: [
+          "https://placehold.co/800x600/1a1a1a/ffcc70?text=Jayaraj+Marriage+1",
+          "https://placehold.co/800x600/1a1a1a/ffcc70?text=Jayaraj+Marriage+2",
+          "https://placehold.co/800x600/1a1a1a/ffcc70?text=Jayaraj+Marriage+3",
+          "https://placehold.co/800x600/1a1a1a/ffcc70?text=Jayaraj+Marriage+4"
+        ]
+      },
+      album5: {
+        title: "Golconda Photos",
+        images: [
+          "https://placehold.co/800x600/1a1a1a/ffcc70?text=Golconda+1",
+          "https://placehold.co/800x600/1a1a1a/ffcc70?text=Golconda+2",
+          "https://placehold.co/800x600/1a1a1a/ffcc70?text=Golconda+3",
+          "https://placehold.co/800x600/1a1a1a/ffcc70?text=Golconda+4",
+          "https://placehold.co/800x600/1a1a1a/ffcc70?text=Golconda+5",
+          "https://placehold.co/800x600/1a1a1a/ffcc70?text=Golconda+6"
+        ]
+      },
+      album6: {
+        title: "Jayaraj and Mahesh Panchakattu Photos",
+        images: [
+          "https://placehold.co/800x600/1a1a1a/ffcc70?text=Jayaraj+and+Mahesh+1",
+          "https://placehold.co/800x600/1a1a1a/ffcc70?text=Jayaraj+and+Mahesh+2",
+          "https://placehold.co/800x600/1a1a1a/ffcc70?text=Jayaraj+and+Mahesh+3"
+        ]
+      }
+    };
+
+    // DOM elements
+    const albumElements = document.querySelectorAll('.album');
+    const slideshowModal = document.querySelector('.slideshow-modal');
+    const slideshowImage = document.querySelector('.slideshow-image');
+    const slideshowTitle = document.querySelector('.slideshow-title');
+    const slideshowCounter = document.querySelector('.slideshow-counter');
+    const prevButton = document.querySelector('.prev');
+    const nextButton = document.querySelector('.next');
+    const closeButton = document.querySelector('.close-slideshow');
+    const loadingElement = document.querySelector('.image-loading');
+
+    // Current slideshow state
+    let currentAlbum = null;
+    let currentImageIndex = 0;
+
+    // Open slideshow when album is clicked
+    albumElements.forEach(album => {
+      album.addEventListener('click', () => {
+        const albumId = album.getAttribute('data-album');
+        openSlideshow(albumId);
+      });
+    });
+
+    // Open slideshow function
+    function openSlideshow(albumId) {
+      currentAlbum = albums[albumId];
+      currentImageIndex = 0;
+      
+      if (currentAlbum) {
+        slideshowTitle.textContent = currentAlbum.title;
+        updateSlideshowImage();
+        slideshowModal.style.display = 'flex';
+        document.body.style.overflow = 'hidden'; // Prevent scrolling
+      }
+    }
+
+    // Update slideshow image
+    function updateSlideshowImage() {
+      if (currentAlbum && currentAlbum.images[currentImageIndex]) {
+        // Show loading
+        loadingElement.style.display = 'flex';
+        slideshowImage.style.display = 'none';
+        
+        const img = new Image();
+        img.onload = function() {
+          slideshowImage.src = this.src;
+          slideshowImage.style.display = 'block';
+          loadingElement.style.display = 'none';
+          slideshowCounter.textContent = `${currentImageIndex + 1} / ${currentAlbum.images.length}`;
+        };
+        img.onerror = function() {
+          loadingElement.innerHTML = 'Image not available<br><small>Please check the image URL</small>';
+          slideshowImage.style.display = 'none';
+        };
+        img.src = currentAlbum.images[currentImageIndex];
+      }
+    }
+
+    // Navigate to previous image
+    prevButton.addEventListener('click', () => {
+      if (currentAlbum) {
+        currentImageIndex = (currentImageIndex - 1 + currentAlbum.images.length) % currentAlbum.images.length;
+        updateSlideshowImage();
+      }
+    });
+
+    // Navigate to next image
+    nextButton.addEventListener('click', () => {
+      if (currentAlbum) {
+        currentImageIndex = (currentImageIndex + 1) % currentAlbum.images.length;
+        updateSlideshowImage();
+      }
+    });
+
+    // Close slideshow
+    closeButton.addEventListener('click', () => {
+      slideshowModal.style.display = 'none';
+      document.body.style.overflow = 'auto'; // Re-enable scrolling
+    });
+
+    // Close slideshow when clicking outside the image
+    slideshowModal.addEventListener('click', (e) => {
+      if (e.target === slideshowModal) {
+        slideshowModal.style.display = 'none';
+        document.body.style.overflow = 'auto';
+      }
+    });
+
+    // Keyboard navigation
+    document.addEventListener('keydown', (e) => {
+      if (slideshowModal.style.display === 'flex') {
+        if (e.key === 'ArrowLeft') {
+          prevButton.click();
+        } else if (e.key === 'ArrowRight') {
+          nextButton.click();
+        } else if (e.key === 'Escape') {
+          closeButton.click();
+        }
+      }
+    });
+  </script>
+</body>
+</html>
